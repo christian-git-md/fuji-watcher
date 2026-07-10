@@ -1,6 +1,6 @@
 import calendar
 
-from extraction.yamatan.calendar_formula import blocked_dates, remaining
+from extraction.yamatan.calendar_formula import blocked_dates, is_private, remaining
 
 
 def parse_batch(batch):
@@ -20,7 +20,7 @@ def room_is_open(room, date):
 
 
 def availability_for_month(batch, year, month):
-    """Returns {date: {room_name: bookable_count}} for the given month.
+    """Returns {date: [{room, category, available}]} for the given month.
     Only valid for the month the hutEvent.getEvent request was made for --
     the API returns reservations for a window around that month only."""
     hut, reservations = parse_batch(batch)
@@ -28,14 +28,13 @@ def availability_for_month(batch, year, month):
     result = {}
     for day in range(1, days_in_month + 1):
         date = f"{year:04d}-{month:02d}-{day:02d}"
-        rooms = {}
+        rooms = []
         for room in hut["rooms"]:
             if not room_is_open(room, date):
                 continue
-            if date in blocked_dates(room):
-                rooms[room["name"]] = 0
-            else:
-                rooms[room["name"]] = max(remaining(hut, reservations, room, date), 0)
+            available = 0 if date in blocked_dates(room) else max(remaining(hut, reservations, room, date), 0)
+            category = "private" if is_private(room) else "dorm"
+            rooms.append({"room": room["name"], "category": category, "available": available})
         if rooms:
             result[date] = rooms
     return result

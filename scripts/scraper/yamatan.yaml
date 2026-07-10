@@ -7,3 +7,7 @@ cycle_seconds: 5
 min_date: 2026-07-11
 max_date: 2026-09-09
 events_file: events.csv
+alerts:
+  ntfy_topic: fuji-watcher-x8k2p9
+  min_date: 2026-08-18
+  max_date: 2026-08-19
